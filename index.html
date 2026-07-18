@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riscuotilo.com — Basta rincorrere i clienti</title>
+<meta name="description" content="Collega banca e fatture, scopri subito chi non ha pagato e invia solleciti automatici con link di pagamento. Riscuotilo: fatture, incassi e solleciti in automatico.">
+<style>
+  :root {
+    --blu: #0b2545;
+    --blu-medio: #13315c;
+    --accent: #16a34a;
+    --accent-scuro: #15803d;
+    --arancio: #f59e0b;
+    --rosso: #dc2626;
+    --grigio: #64748b;
+    --sfondo: #f8fafc;
+    --bianco: #ffffff;
+    --bordo: #e2e8f0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--blu);
+    background: var(--sfondo);
+    line-height: 1.6;
+  }
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header {
+    background: var(--bianco);
+    border-bottom: 1px solid var(--bordo);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 0;
+  }
+  .logo { font-size: 1.35rem; font-weight: 800; text-decoration: none; color: var(--blu); }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 24px; align-items: center; }
+  .nav-links a { text-decoration: none; font-weight: 500; font-size: .95rem; }
+  .nav-links a:not(.btn) { color: var(--grigio); }
+  .nav-links a:not(.btn):hover { color: var(--blu); }
+  .btn {
+    display: inline-block; padding: 12px 28px; border-radius: 8px;
+    font-weight: 700; text-decoration: none; font-size: 1rem;
+    transition: background .15s ease;
+  }
+  .btn-primario { background: var(--accent); color: var(--bianco); }
+  .btn-primario:hover { background: var(--accent-scuro); }
+  .btn-secondario { background: transparent; color: var(--blu); border: 2px solid var(--blu); }
+  .btn-secondario:hover { background: var(--blu); color: var(--bianco); }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, var(--blu) 0%, var(--blu-medio) 100%);
+    color: var(--bianco);
+    padding: 88px 0 96px;
+    text-align: center;
+  }
+  .hero h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); line-height: 1.15; margin-bottom: 20px; }
+  .hero h1 em { font-style: normal; color: #4ade80; }
+  .hero p.sottotitolo {
+    font-size: clamp(1.05rem, 2.5vw, 1.3rem); color: #cbd5e1;
+    max-width: 640px; margin: 0 auto 36px;
+  }
+  .hero .cta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .hero .btn-secondario { color: var(--bianco); border-color: var(--bianco); }
+  .hero .btn-secondario:hover { background: var(--bianco); color: var(--blu); }
+  .payoff { margin-top: 28px; font-size: .95rem; color: #94a3b8; letter-spacing: .02em; }
+
+  /* Sezioni */
+  section { padding: 72px 0; }
+  section h2 {
+    font-size: clamp(1.6rem, 3.5vw, 2.2rem); text-align: center; margin-bottom: 12px;
+  }
+  .sezione-sub { text-align: center; color: var(--grigio); max-width: 620px; margin: 0 auto 48px; }
+
+  /* Problemi */
+  .problemi { background: var(--bianco); }
+  .lista-problemi {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px; max-width: 860px; margin: 0 auto;
+  }
+  .problema {
+    background: var(--sfondo); border: 1px solid var(--bordo);
+    border-left: 4px solid var(--rosso);
+    border-radius: 8px; padding: 18px 20px; font-weight: 600;
+  }
+  .soluzione-box {
+    max-width: 760px; margin: 48px auto 0; text-align: center;
+    background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px;
+    padding: 28px 32px; font-size: 1.15rem; font-weight: 600; color: var(--accent-scuro);
+  }
+
+  /* Funzioni */
+  .griglia-funzioni {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;
+  }
+  .card {
+    background: var(--bianco); border: 1px solid var(--bordo); border-radius: 12px;
+    padding: 28px; box-shadow: 0 1px 3px rgba(11, 37, 69, .06);
+  }
+  .card .icona { font-size: 1.8rem; margin-bottom: 12px; }
+  .card h3 { font-size: 1.15rem; margin-bottom: 10px; }
+  .card p, .card li { color: var(--grigio); font-size: .95rem; }
+  .card ul { padding-left: 20px; margin-top: 8px; }
+  .esempio {
+    margin-top: 14px; background: var(--sfondo); border-left: 3px solid var(--accent);
+    padding: 10px 14px; border-radius: 6px; font-style: italic; font-size: .9rem; color: var(--blu-medio);
+  }
+
+  /* Dashboard demo */
+  .dashboard { background: var(--bianco); }
+  .tabella-wrap { overflow-x: auto; max-width: 560px; margin: 0 auto; }
+  table { width: 100%; border-collapse: collapse; background: var(--bianco); border: 1px solid var(--bordo); border-radius: 8px; }
+  th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--bordo); }
+  th { background: var(--sfondo); font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--grigio); }
+  td.importo { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; }
+  .b-verde { background: #dcfce7; color: var(--accent-scuro); }
+  .b-blu { background: #dbeafe; color: #1d4ed8; }
+  .b-giallo { background: #fef3c7; color: #b45309; }
+  .b-arancio { background: #ffedd5; color: #c2410c; }
+  .b-rosso { background: #fee2e2; color: var(--rosso); }
+
+  /* Target */
+  .griglia-target { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+  .target-card { background: var(--bianco); border: 1px solid var(--bordo); border-radius: 12px; padding: 24px; }
+  .target-card h3 { font-size: 1.05rem; margin-bottom: 8px; }
+  .claim { color: var(--accent-scuro); font-weight: 700; font-size: .95rem; margin-bottom: 8px; }
+  .target-card p { color: var(--grigio); font-size: .9rem; }
+
+  /* Pricing */
+  .pricing { background: var(--bianco); }
+  .griglia-piani { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; align-items: stretch; }
+  .piano {
+    border: 1px solid var(--bordo); border-radius: 12px; padding: 28px 24px;
+    display: flex; flex-direction: column; background: var(--sfondo);
+  }
+  .piano.consigliato { border: 2px solid var(--accent); background: var(--bianco); position: relative; }
+  .etichetta {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: var(--bianco); font-size: .75rem; font-weight: 700;
+    padding: 3px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .piano h3 { font-size: 1.1rem; }
+  .prezzo { font-size: 2rem; font-weight: 800; margin: 8px 0 2px; }
+  .prezzo small { font-size: .9rem; font-weight: 500; color: var(--grigio); }
+  .per-chi { color: var(--grigio); font-size: .85rem; margin-bottom: 16px; }
+  .piano ul { list-style: none; margin-bottom: 24px; flex: 1; }
+  .piano li { padding: 5px 0 5px 26px; position: relative; font-size: .9rem; color: var(--blu-medio); }
+  .piano li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
+  .piano .btn { text-align: center; }
+
+  /* CTA finale */
+  .cta-finale {
+    background: linear-gradient(135deg, var(--blu) 0%, var(--blu-medio) 100%);
+    color: var(--bianco); text-align: center;
+  }
+  .cta-finale h2 { color: var(--bianco); }
+  .cta-finale p { color: #cbd5e1; max-width: 560px; margin: 0 auto 32px; }
+
+  footer { background: var(--blu); color: #94a3b8; padding: 32px 0; font-size: .85rem; }
+  footer .container { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  footer a { color: #cbd5e1; text-decoration: none; }
+
+  @media (max-width: 640px) {
+    .nav-links a:not(.btn) { display: none; }
+    section { padding: 56px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <a class="logo" href="#">Riscuoti<span>lo</span>.com</a>
+    <nav class="nav-links">
+      <a href="#funzioni">Funzioni</a>
+      <a href="#target">Per chi</a>
+      <a href="#prezzi">Prezzi</a>
+      <a class="btn btn-primario" href="#prova">Prova gratis</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <h1>Fatture non pagate? <em>Riscuotilo.</em></h1>
+    <p class="sottotitolo">Collega banca e fatture, scopri subito chi non ha pagato e invia solleciti automatici con link di pagamento.</p>
+    <div class="cta">
+      <a class="btn btn-primario" href="#prova">Prova gratis</a>
+      <a class="btn btn-secondario" href="#dashboard">Controlla i tuoi incassi</a>
+    </div>
+    <p class="payoff">Riscuotilo.com — Basta rincorrere i clienti.</p>
+  </div>
+</section>
+
+<section class="problemi">
+  <div class="container">
+    <h2>Ti riconosci?</h2>
+    <p class="sezione-sub">Se anche una sola di queste domande ti suona familiare, Riscuotilo è fatto per te.</p>
+    <div class="lista-problemi">
+      <div class="problema">Non sai quali fatture sono state pagate?</div>
+      <div class="problema">Perdi tempo a controllare l'home banking?</div>
+      <div class="problema">Devi rincorrere i clienti?</div>
+      <div class="problema">Hai insoluti ma non li monitori?</div>
+      <div class="problema">Vuoi offrire pagamenti più semplici?</div>
+    </div>
+    <div class="soluzione-box">
+      Riscuotilo controlla automaticamente fatture, movimenti bancari e pagamenti.<br>
+      Tu vedi solo cosa manca da incassare.
+    </div>
+  </div>
+</section>
+
+<section id="funzioni">
+  <div class="container">
+    <h2>Cosa fa Riscuotilo</h2>
+    <p class="sezione-sub">Hai fatture non pagate? Riscuotilo ti dice quali sono, manda i solleciti e offre al cliente modi semplici per pagare.</p>
+    <div class="griglia-funzioni">
+      <div class="card">
+        <div class="icona">🏦</div>
+        <h3>Controllo automatico degli incassi</h3>
+        <p>Colleghi il conto bancario e il sistema legge i movimenti per te:</p>
+        <ul>
+          <li>fattura pagata o parzialmente pagata;</li>
+          <li>fattura scaduta;</li>
+          <li>cliente che paga sempre in ritardo;</li>
+          <li>pagamenti non riconciliati.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="icona">✉️</div>
+        <h3>Solleciti automatici</h3>
+        <p>Per ogni fattura scaduta: email gentile o formale, SMS, WhatsApp, link di pagamento o proposta di rateizzazione.</p>
+        <div class="esempio">"Gentile cliente, risulta ancora aperta la fattura n. 42 del 10/06/2026. Può saldarla comodamente da questo link."</div>
+      </div>
+      <div class="card">
+        <div class="icona">🔗</div>
+        <h3>Link di pagamento</h3>
+        <p>Ogni fattura ha il suo pulsante <strong>Paga ora</strong> con:</p>
+        <ul>
+          <li>carta;</li>
+          <li>bonifico open banking;</li>
+          <li>SDD;</li>
+          <li>Pay Later;</li>
+          <li>pagamento parziale o acconto.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="icona">📅</div>
+        <h3>Pay Later per fatture</h3>
+        <p>Su una fattura da €1.200 il tuo cliente sceglie: tutto subito, 3 rate, 6 rate, oppure un acconto ora e il saldo dopo.</p>
+        <div class="esempio">Non perdere clienti per problemi di liquidità: offri il pagamento dilazionato e incassa più facilmente.</div>
+      </div>
+      <div class="card">
+        <div class="icona">🧾</div>
+        <h3>Riconciliazione automatica</h3>
+        <p>Carichi le fatture elettroniche (XML/ZIP) e Riscuotilo le incrocia con i movimenti bancari: niente più controlli a mano.</p>
+      </div>
+      <div class="card">
+        <div class="icona">📊</div>
+        <h3>Dashboard insoluti</h3>
+        <p>Una schermata sola: emesse, incassate, scadute, in sollecito, a rischio. Entri e capisci subito cosa devi fare.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="dashboard" class="dashboard">
+  <div class="container">
+    <h2>I tuoi incassi, a colpo d'occhio</h2>
+    <p class="sezione-sub">L'imprenditore entra e capisce subito cosa deve fare.</p>
+    <div class="tabella-wrap">
+      <table>
+        <thead>
+          <tr><th>Stato</th><th style="text-align:right">Importo</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="badge b-blu">Fatture emesse</span></td><td class="importo">€18.500</td></tr>
+          <tr><td><span class="badge b-verde">Incassate</span></td><td class="importo">€12.200</td></tr>
+          <tr><td><span class="badge b-giallo">Scadute</span></td><td class="importo">€4.800</td></tr>
+          <tr><td><span class="badge b-arancio">In sollecito</span></td><td class="importo">€2.100</td></tr>
+          <tr><td><span class="badge b-rosso">A rischio</span></td><td class="importo">€1.300</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="target">
+  <div class="container">
+    <h2>Per chi è Riscuotilo</h2>
+    <p class="sezione-sub">Pensato per chi emette fatture e vuole smettere di rincorrerle.</p>
+    <div class="griglia-target">
+      <div class="target-card">
+        <h3>🔧 Impiantisti, edilizia, artigiani</h3>
+        <p class="claim">"Hai fatto il lavoro? Ora riscuotilo."</p>
+        <p>Idraulici, elettricisti, imprese edili, climatizzatori, serramentisti, manutentori: fatture alte e clienti che pagano in ritardo.</p>
+      </div>
+      <div class="target-card">
+        <h3>💼 Agenzie e freelance B2B</h3>
+        <p class="claim">"Basta rincorrere i clienti: Riscuotilo lo fa per te."</p>
+        <p>Web agency, consulenti, software house, marketing, grafici.</p>
+      </div>
+      <div class="target-card">
+        <h3>📁 Commercialisti</h3>
+        <p class="claim">Versione white-label per studi.</p>
+        <p>Collega le aziende clienti e vedi chi ha incassato, chi ha fatture scadute, quali movimenti non tornano — con report mensile automatico.</p>
+      </div>
+      <div class="target-card">
+        <h3>🏋️ Palestre, scuole, associazioni</h3>
+        <p class="claim">"Quote, iscrizioni e insoluti sempre sotto controllo."</p>
+        <p>SDD e pagamenti ricorrenti per quote e iscrizioni, senza inseguire nessuno.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="prezzi" class="pricing">
+  <div class="container">
+    <h2>Piani semplici, senza sorprese</h2>
+    <p class="sezione-sub">Scegli il piano giusto per la tua attività. Puoi cambiare quando vuoi.</p>
+    <div class="griglia-piani">
+      <div class="piano">
+        <h3>Starter</h3>
+        <div class="prezzo">€19,90<small>/mese</small></div>
+        <p class="per-chi">Per freelance e microaziende</p>
+        <ul>
+          <li>1 azienda</li>
+          <li>1 conto collegato</li>
+          <li>Controllo incassi</li>
+          <li>Fatture manuali/XML</li>
+          <li>Solleciti email</li>
+          <li>Dashboard base</li>
+        </ul>
+        <a class="btn btn-secondario" href="#prova">Inizia</a>
+      </div>
+      <div class="piano consigliato">
+        <span class="etichetta">Più scelto</span>
+        <h3>Business</h3>
+        <div class="prezzo">€49,90<small>/mese</small></div>
+        <p class="per-chi">Per aziende vere</p>
+        <ul>
+          <li>Fino a 3 conti</li>
+          <li>Movimenti 4 volte al giorno</li>
+          <li>Riconciliazione automatica</li>
+          <li>Link pagamento</li>
+          <li>Solleciti automatici</li>
+          <li>Report insoluti</li>
+          <li>Pay Later come opzione</li>
+        </ul>
+        <a class="btn btn-primario" href="#prova">Inizia</a>
+      </div>
+      <div class="piano">
+        <h3>Pro</h3>
+        <div class="prezzo">€99<small>/mese</small></div>
+        <p class="per-chi">Per aziende con molti clienti</p>
+        <ul>
+          <li>Più conti e più utenti</li>
+          <li>Automazioni avanzate</li>
+          <li>Solleciti SMS/WhatsApp</li>
+          <li>Scoring clienti</li>
+          <li>Export commercialista</li>
+          <li>Reminder personalizzati</li>
+        </ul>
+        <a class="btn btn-secondario" href="#prova">Inizia</a>
+      </div>
+      <div class="piano">
+        <h3>Studio</h3>
+        <div class="prezzo">da €149<small>/mese</small></div>
+        <p class="per-chi">Per commercialisti</p>
+        <ul>
+          <li>Multi-azienda</li>
+          <li>Dashboard per ogni cliente</li>
+          <li>Report mensile</li>
+          <li>Gestione deleghe</li>
+          <li>Esportazioni</li>
+          <li>White-label opzionale</li>
+        </ul>
+        <a class="btn btn-secondario" href="#prova">Contattaci</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="prova" class="cta-finale">
+  <div class="container">
+    <h2>Hai emesso la fattura? Riscuotila.</h2>
+    <p>Collega banca e fatture in pochi minuti e scopri subito chi non ha pagato.</p>
+    <a class="btn btn-primario" href="mailto:info@riscuotilo.com?subject=Prova%20gratuita%20Riscuotilo">Prova gratis</a>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <span>© 2026 Riscuotilo.com — Basta rincorrere i clienti.</span>
+    <span><a href="mailto:info@riscuotilo.com">info@riscuotilo.com</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
