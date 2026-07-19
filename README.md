@@ -8,8 +8,10 @@ automatici con link di pagamento.
 
 ## Contenuto del repository
 
+- [`app/`](app/) — applicazione web (Next.js + Drizzle): dashboard insoluti, fatture, riconciliazione, solleciti, link di pagamento. Vedi [`docs/ARCHITETTURA.md`](docs/ARCHITETTURA.md).
 - [`index.html`](index.html) — landing page iniziale (statica, pronta per GitHub Pages / qualsiasi hosting).
 - [`docs/POSIZIONAMENTO.md`](docs/POSIZIONAMENTO.md) — posizionamento, funzioni principali, target, piani SaaS e roadmap MVP.
+- [`docs/ARCHITETTURA.md`](docs/ARCHITETTURA.md) — struttura interna dell'app, modello dati, flussi e punti di integrazione RoxPay.
 
 ## MVP (Versione 1)
 

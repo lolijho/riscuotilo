@@ -1,0 +1,71 @@
+:root {
+  --blu: #0b2545;
+  --blu-medio: #13315c;
+  --accent: #16a34a;
+  --accent-scuro: #15803d;
+  --grigio: #64748b;
+  --sfondo: #f8fafc;
+  --bianco: #ffffff;
+  --bordo: #e2e8f0;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--sfondo);
+  color: var(--blu);
+  line-height: 1.6;
+}
+a { color: inherit; }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px; }
+.topbar { background: var(--blu); color: var(--bianco); }
+.topbar-inner {
+  max-width: 1080px; margin: 0 auto; padding: 14px 24px;
+  display: flex; align-items: center; gap: 28px;
+}
+.topbar .logo { font-weight: 800; font-size: 1.15rem; text-decoration: none; }
+.topbar .logo span { color: #4ade80; }
+.topbar nav { display: flex; gap: 18px; }
+.topbar nav a { text-decoration: none; color: #cbd5e1; font-size: .95rem; }
+.topbar nav a:hover { color: var(--bianco); }
+
+h1 { font-size: 1.6rem; margin-bottom: 6px; }
+.sub { color: var(--grigio); margin-bottom: 28px; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 36px; }
+.tile { background: var(--bianco); border: 1px solid var(--bordo); border-radius: 10px; padding: 18px 20px; }
+.tile .etichetta { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--grigio); }
+.tile .valore { font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+table { width: 100%; border-collapse: collapse; background: var(--bianco); border: 1px solid var(--bordo); border-radius: 10px; overflow: hidden; }
+th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--bordo); font-size: .93rem; }
+th { background: var(--sfondo); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--grigio); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+.b-DA_INCASSARE { background: #dbeafe; color: #1d4ed8; }
+.b-PARZIALE { background: #e0e7ff; color: #4338ca; }
+.b-PAGATA { background: #dcfce7; color: #15803d; }
+.b-SCADUTA { background: #fef3c7; color: #b45309; }
+.b-IN_SOLLECITO { background: #ffedd5; color: #c2410c; }
+.b-A_RISCHIO { background: #fee2e2; color: #dc2626; }
+
+.btn {
+  display: inline-block; padding: 10px 22px; border-radius: 8px; border: 0;
+  font-weight: 700; font-size: .95rem; cursor: pointer; text-decoration: none;
+  background: var(--accent); color: var(--bianco);
+}
+.btn:hover { background: var(--accent-scuro); }
+.vuoto { padding: 40px; text-align: center; color: var(--grigio); background: var(--bianco); border: 1px dashed var(--bordo); border-radius: 10px; }
+
+.paga-card {
+  max-width: 440px; margin: 48px auto; background: var(--bianco);
+  border: 1px solid var(--bordo); border-radius: 14px; padding: 32px;
+}
+.paga-card h1 { font-size: 1.3rem; }
+.paga-importo { font-size: 2.2rem; font-weight: 800; margin: 12px 0 20px; }
+.metodi { display: flex; flex-direction: column; gap: 10px; }
+.metodo {
+  border: 1px solid var(--bordo); border-radius: 8px; padding: 14px 16px;
+  font-weight: 600; background: var(--sfondo);
+}
+.metodo small { display: block; font-weight: 400; color: var(--grigio); }
