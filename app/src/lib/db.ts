@@ -1,17 +1,21 @@
-import { createClient, type Client } from '@libsql/client';
-import { drizzle, type LibSQLDatabase } from 'drizzle-orm/libsql';
+import { Pool } from 'pg';
+import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import * as schema from './db/schema';
 
-type Db = LibSQLDatabase<typeof schema>;
+type Db = NodePgDatabase<typeof schema>;
 
-const globale = globalThis as unknown as { __client?: Client; __db?: Db };
+const globale = globalThis as unknown as { __pool?: Pool; __db?: Db };
 
-const client =
-  globale.__client ?? createClient({ url: process.env.DATABASE_URL ?? 'file:dev.db' });
+const pool =
+  globale.__pool ??
+  new Pool({
+    connectionString: process.env.DATABASE_URL,
+    max: 10,
+  });
 
-export const db: Db = globale.__db ?? drizzle(client, { schema });
+export const db: Db = globale.__db ?? drizzle(pool, { schema });
 
 if (process.env.NODE_ENV !== 'production') {
-  globale.__client = client;
+  globale.__pool = pool;
   globale.__db = db;
 }

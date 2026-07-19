@@ -1,0 +1,803 @@
+{
+  "id": "b3a082ae-8913-468b-a863-38446276e696",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.aziende": {
+      "name": "aziende",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "ragioneSociale": {
+          "name": "ragioneSociale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "partitaIva": {
+          "name": "partitaIva",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "telefono": {
+          "name": "telefono",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creataIl": {
+          "name": "creataIl",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "aziende_partitaIva_unique": {
+          "name": "aziende_partitaIva_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "partitaIva"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.clienti": {
+      "name": "clienti",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "aziendaId": {
+          "name": "aziendaId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "denominazione": {
+          "name": "denominazione",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "partitaIva": {
+          "name": "partitaIva",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "codiceFiscale": {
+          "name": "codiceFiscale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "telefono": {
+          "name": "telefono",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ritardoMedioGiorni": {
+          "name": "ritardoMedioGiorni",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "cliente_azienda": {
+          "name": "cliente_azienda",
+          "columns": [
+            {
+              "expression": "aziendaId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "clienti_aziendaId_aziende_id_fk": {
+          "name": "clienti_aziendaId_aziende_id_fk",
+          "tableFrom": "clienti",
+          "tableTo": "aziende",
+          "columnsFrom": [
+            "aziendaId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.contiBancari": {
+      "name": "contiBancari",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "aziendaId": {
+          "name": "aziendaId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "iban": {
+          "name": "iban",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nomeBanca": {
+          "name": "nomeBanca",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "provider": {
+          "name": "provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ROXPAY'"
+        },
+        "consensoId": {
+          "name": "consensoId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "consensoScadenza": {
+          "name": "consensoScadenza",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ultimaSincronizzazione": {
+          "name": "ultimaSincronizzazione",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "conto_azienda_iban": {
+          "name": "conto_azienda_iban",
+          "columns": [
+            {
+              "expression": "aziendaId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "iban",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "contiBancari_aziendaId_aziende_id_fk": {
+          "name": "contiBancari_aziendaId_aziende_id_fk",
+          "tableFrom": "contiBancari",
+          "tableTo": "aziende",
+          "columnsFrom": [
+            "aziendaId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.fatture": {
+      "name": "fatture",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "aziendaId": {
+          "name": "aziendaId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "clienteId": {
+          "name": "clienteId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numero": {
+          "name": "numero",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dataEmissione": {
+          "name": "dataEmissione",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dataScadenza": {
+          "name": "dataScadenza",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "importoTotaleCent": {
+          "name": "importoTotaleCent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "importoIncassatoCent": {
+          "name": "importoIncassatoCent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "stato": {
+          "name": "stato",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'DA_INCASSARE'"
+        },
+        "xmlOriginale": {
+          "name": "xmlOriginale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "creataIl": {
+          "name": "creataIl",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "fattura_azienda_numero": {
+          "name": "fattura_azienda_numero",
+          "columns": [
+            {
+              "expression": "aziendaId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "numero",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "fattura_azienda_stato": {
+          "name": "fattura_azienda_stato",
+          "columns": [
+            {
+              "expression": "aziendaId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "stato",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fatture_aziendaId_aziende_id_fk": {
+          "name": "fatture_aziendaId_aziende_id_fk",
+          "tableFrom": "fatture",
+          "tableTo": "aziende",
+          "columnsFrom": [
+            "aziendaId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "fatture_clienteId_clienti_id_fk": {
+          "name": "fatture_clienteId_clienti_id_fk",
+          "tableFrom": "fatture",
+          "tableTo": "clienti",
+          "columnsFrom": [
+            "clienteId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.linkPagamenti": {
+      "name": "linkPagamenti",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "fatturaId": {
+          "name": "fatturaId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token": {
+          "name": "token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "metodiAbilitati": {
+          "name": "metodiAbilitati",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'CARTA,BONIFICO_OB'"
+        },
+        "stato": {
+          "name": "stato",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ATTIVO'"
+        },
+        "creatoIl": {
+          "name": "creatoIl",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "now()"
+        },
+        "pagatoIl": {
+          "name": "pagatoIl",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "linkPagamenti_fatturaId_fatture_id_fk": {
+          "name": "linkPagamenti_fatturaId_fatture_id_fk",
+          "tableFrom": "linkPagamenti",
+          "tableTo": "fatture",
+          "columnsFrom": [
+            "fatturaId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "linkPagamenti_fatturaId_unique": {
+          "name": "linkPagamenti_fatturaId_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "fatturaId"
+          ]
+        },
+        "linkPagamenti_token_unique": {
+          "name": "linkPagamenti_token_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "token"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.movimentiBancari": {
+      "name": "movimentiBancari",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "contoId": {
+          "name": "contoId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "idEsterno": {
+          "name": "idEsterno",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dataContabile": {
+          "name": "dataContabile",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "importoCent": {
+          "name": "importoCent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "valuta": {
+          "name": "valuta",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'EUR'"
+        },
+        "causale": {
+          "name": "causale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "controparte": {
+          "name": "controparte",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ibanControparte": {
+          "name": "ibanControparte",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "riconciliato": {
+          "name": "riconciliato",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "fatturaId": {
+          "name": "fatturaId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "movimento_conto_esterno": {
+          "name": "movimento_conto_esterno",
+          "columns": [
+            {
+              "expression": "contoId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "idEsterno",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "movimentiBancari_contoId_contiBancari_id_fk": {
+          "name": "movimentiBancari_contoId_contiBancari_id_fk",
+          "tableFrom": "movimentiBancari",
+          "tableTo": "contiBancari",
+          "columnsFrom": [
+            "contoId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "movimentiBancari_fatturaId_fatture_id_fk": {
+          "name": "movimentiBancari_fatturaId_fatture_id_fk",
+          "tableFrom": "movimentiBancari",
+          "tableTo": "fatture",
+          "columnsFrom": [
+            "fatturaId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ratePagamento": {
+      "name": "ratePagamento",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "fatturaId": {
+          "name": "fatturaId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "numeroRata": {
+          "name": "numeroRata",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "importoCent": {
+          "name": "importoCent",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "scadenza": {
+          "name": "scadenza",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stato": {
+          "name": "stato",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'DA_PAGARE'"
+        }
+      },
+      "indexes": {
+        "rata_fattura_numero": {
+          "name": "rata_fattura_numero",
+          "columns": [
+            {
+              "expression": "fatturaId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "numeroRata",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "ratePagamento_fatturaId_fatture_id_fk": {
+          "name": "ratePagamento_fatturaId_fatture_id_fk",
+          "tableFrom": "ratePagamento",
+          "tableTo": "fatture",
+          "columnsFrom": [
+            "fatturaId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.solleciti": {
+      "name": "solleciti",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "fatturaId": {
+          "name": "fatturaId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "esito": {
+          "name": "esito",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'INVIATO'"
+        },
+        "contenuto": {
+          "name": "contenuto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "inviatoIl": {
+          "name": "inviatoIl",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "sollecito_fattura": {
+          "name": "sollecito_fattura",
+          "columns": [
+            {
+              "expression": "fatturaId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "solleciti_fatturaId_fatture_id_fk": {
+          "name": "solleciti_fatturaId_fatture_id_fk",
+          "tableFrom": "solleciti",
+          "tableTo": "fatture",
+          "columnsFrom": [
+            "fatturaId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

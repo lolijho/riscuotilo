@@ -1,9 +1,10 @@
 # Riscuotilo — Architettura interna
 
-Applicazione in `app/`: **Next.js 15 (App Router, TypeScript) + Drizzle ORM + SQLite/libsql**.
-In produzione il database si sposta su Turso o Postgres senza cambiare il codice applicativo.
+Applicazione in `app/`: **Next.js 15 (App Router, TypeScript) + Drizzle ORM + PostgreSQL**.
+Deploy in Docker su Coolify (vedi `docs/DEPLOY_COOLIFY.md`): build standalone,
+migrazioni automatiche all'avvio del container, health check su `/api/health`.
 
-> Nota ambiente: Prisma è stato scartato perché scarica i suoi binari da
+> Nota: Prisma è stato scartato perché scarica i suoi binari da
 > `binaries.prisma.sh`, host bloccato dalla policy di rete degli ambienti di
 > sviluppo remoti. Drizzle è pure-JS e non ha questo problema.
 
@@ -11,11 +12,15 @@ In produzione il database si sposta su Turso o Postgres senza cambiare il codice
 
 ```
 app/
-├── drizzle.config.ts            # config migrazioni (drizzle-kit push)
+├── Dockerfile                   # immagine per Coolify (standalone + migrazioni)
+├── docker-entrypoint.sh         # migra il DB e avvia il server
+├── drizzle.config.ts            # config drizzle-kit (dialetto postgresql)
+├── drizzle/                     # migrazioni SQL versionate
 ├── scripts/seed.ts              # dati demo (azienda, conto, clienti, fatture)
+├── scripts/migrate.mjs          # applica le migrazioni (usato anche nel container)
 └── src/
     ├── lib/
-    │   ├── db.ts                # client database (libsql + Drizzle)
+    │   ├── db.ts                # client database (pg Pool + Drizzle)
     │   ├── db/schema.ts         # SCHEMA DATI (tabelle + relazioni)
     │   ├── tipi.ts              # stati fattura, tipi sollecito, metodi pagamento
     │   ├── fatturapa.ts         # parser XML FatturaPA → dati fattura
@@ -135,14 +140,19 @@ Per passare al reale: compilare in `.env` `ROXPAY_USERNAME`, `ROXPAY_PASSWORD`,
 
 ## Avvio in locale
 
+Serve un PostgreSQL raggiungibile (locale o remoto), poi:
+
 ```bash
 cd app
 npm install
-cp .env.example .env
-npm run db:push    # crea lo schema SQLite
-npm run db:seed    # dati demo
-npm run dev        # http://localhost:3000
+cp .env.example .env    # imposta DATABASE_URL sul tuo Postgres
+npm run db:migrate      # applica le migrazioni (drizzle/*.sql)
+npm run db:seed         # dati demo
+npm run dev             # http://localhost:3000
 ```
+
+Dopo ogni modifica a `src/lib/db/schema.ts`: `npm run db:generate` e committa
+il nuovo file in `drizzle/` — in produzione il container lo applica da solo.
 
 Demo del flusso completo:
 
