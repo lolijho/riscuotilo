@@ -32,9 +32,11 @@ app/
         ├── paga/[token]/page.tsx# pagina pubblica "Paga ora"
         └── api/
             ├── fatture/route.ts        # GET lista / POST upload XML
+            ├── conti/route.ts          # POST consenso AIS / PUT registra conti
             ├── sincronizza/route.ts    # POST scarico movimenti + riconcilia
             ├── solleciti/route.ts      # POST invio sollecito
-            └── roxpay/webhook/route.ts # notifiche RoxPay (PISP/SDD)
+            ├── paga/[token]/checkout/  # POST → redirect a carta/bonifico RoxPay
+            └── roxpay/webhook/route.ts # notifiche RoxPay (verifica segreto + incassi)
 ```
 
 ## Modello dati
@@ -87,27 +89,49 @@ l'interfaccia) → il sollecito resta registrato in timeline e la fattura passa
 carta/PISP/SDD/Pay Later avviene con l'integrazione RoxPay; l'esito arriva su
 `POST /api/roxpay/webhook`.
 
-## Integrazione RoxPay
+## Integrazione RoxPay (API v4 — manuale in `docs/ROXPAY_V4_MANUALE.md`)
 
 **Tutta l'app parla solo con l'interfaccia `RoxPayClient`** (`roxpay/types.ts`):
 
-| Metodo | Servizio RoxPay |
+| Metodo | Endpoint RoxPay v4 |
 | --- | --- |
-| `creaConsensoAis` / `listaConti` / `listaMovimenti` | AIS |
-| `avviaBonifico` | PISP |
-| `checkIban` | Check IBAN / VOP |
+| `creaConsensoAis` | `POST /api/v4/ais/consent` (snake_case, flow `standard` + codice fiscale per il consenso long-lived) |
+| `sincronizzaConsenso` | `POST /api/v4/ais/users/{user_ref}/sync` |
+| `listaConti` / `listaMovimenti` | `GET /api/v4/ais/users/{user_ref}/snapshots` (gestisce `NoDataYet`) |
+| `avviaBonifico` | `POST /api/v4/pis/payments` → `RedirectUrl` per il debitore |
+| `creaLinkPagamentoCarta` | `POST /api/v4/payments/link` (checkout hosted, `AutoCapture`, `TransactionId` = token del nostro link) |
+| `addebitoSdd` | `POST /api/v4/payments/sepa-direct` |
+| `checkIban` | `POST /api/v4/iban-check/verify/vop` (MATCH/CMTC/NMTC/NOAP) |
 
-Implementazioni:
+Implementazioni (factory `creaRoxPayClient()`, il resto dell'app non sa quale usa):
 
-- `RoxPayMockClient` (`ROXPAY_MODE=mock`, default): movimenti simulati coerenti
-  col seed — tutta l'app è provabile senza credenziali.
-- `RoxPayHttpClient`: scheletro del client reale. Ogni punto da completare con
-  il **manuale RoxPay** è marcato `TODO(manuale-roxpay)`: autenticazione,
-  endpoint AIS/PISP/Check IBAN, formato e firma dei webhook.
+- `RoxPayMockClient` (`ROXPAY_MODE=mock`, default): simula consenso, movimenti,
+  checkout e VoP — tutta l'app è provabile senza credenziali.
+- `RoxPayHttpClient`: client reale con token manager (JWT Bearer 12h in cache,
+  refresh automatico su 401), controllo `Result`, casing corretto per modulo
+  (AIS/PIS snake_case, resto PascalCase), importi sempre in centesimi.
 
-Per passare al reale: implementare i TODO, valorizzare `ROXPAY_BASE_URL`,
-`ROXPAY_API_KEY`, `ROXPAY_WEBHOOK_SECRET` e togliere `ROXPAY_MODE=mock`.
-Nessun altro file va toccato.
+Flussi collegati:
+
+- **Collegamento conto**: `POST /api/conti` (crea consenso → redirect banca) e
+  `PUT /api/conti` al ritorno (sync + snapshot → registra i conti con lo UserRef).
+- **Checkout**: `POST /api/paga/[token]/checkout` con `metodo=CARTA|BONIFICO_OB`
+  → 303 verso il checkout hosted o la banca del debitore.
+- **Webhook**: registrazione una-tantum con `scripts/roxpay-webhook.ts`
+  (header custom `X-Riscuotilo-Secret`); `POST /api/roxpay/webhook` verifica il
+  segreto e, se l'evento porta un `TransactionId` = token di un nostro link con
+  stato di successo, marca link PAGATO + fattura incassata.
+
+Per passare al reale: compilare in `.env` `ROXPAY_USERNAME`, `ROXPAY_PASSWORD`,
+`ROXPAY_COMPANY_ID` (opzionale), `ROXPAY_WEBHOOK_SECRET`, lasciare
+`ROXPAY_BASE_URL` sulla sandbox finché il flusso non è verde, togliere
+`ROXPAY_MODE=mock`. Prerequisiti una-tantum lato RoxPay: affiliazione PISP_IN
+`ACCEPTED` + IBAN creditore synced (per i bonifici), webhook registrato.
+
+> Da verificare con lo spec OpenAPI completo (`roxpay_openapi.json`, non ancora
+> nel repo): la forma esatta dello snapshot AIS (il parser in `client.ts` è
+> tollerante sui nomi campo ma va confermato) e i nomi degli stati transazione
+> nei webhook (oggi: authorized/captured/settled/completed/success/paid/executed).
 
 ## Avvio in locale
 

@@ -22,6 +22,9 @@ export async function sincronizzaAzienda(aziendaId: string): Promise<EsitoSincro
   for (const conto of conti) {
     if (!conto.consensoId) continue;
 
+    // refresh del consenso/snapshot lato RoxPay prima di leggere i movimenti
+    await roxpay.sincronizzaConsenso(conto.consensoId);
+
     const dal = conto.ultimaSincronizzazione ?? new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
     const movimenti = await roxpay.listaMovimenti(conto.consensoId, conto.iban, dal);
 

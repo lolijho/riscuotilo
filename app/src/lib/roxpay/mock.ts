@@ -1,31 +1,37 @@
 // Client RoxPay simulato: permette di sviluppare e provare tutta l'app
-// (riconciliazione, dashboard, solleciti) senza credenziali reali.
+// (riconciliazione, dashboard, solleciti, checkout) senza credenziali reali.
 // Genera movimenti plausibili coerenti con le fatture demo del seed.
 
 import type {
   ConsensoAis,
   ContoRoxPay,
+  DatiTitolareAis,
   EsitoBonificoPisp,
   EsitoCheckIban,
+  EsitoLinkCarta,
+  EsitoSdd,
   MovimentoRoxPay,
   RichiestaBonificoPisp,
+  RichiestaLinkCarta,
+  RichiestaSdd,
   RoxPayClient,
 } from './types';
 
 export class RoxPayMockClient implements RoxPayClient {
-  async creaConsensoAis(iban: string, urlRitorno: string): Promise<ConsensoAis> {
+  async creaConsensoAis(titolare: DatiTitolareAis, urlOk: string, _urlKo: string): Promise<ConsensoAis> {
     return {
-      consensoId: `mock-consenso-${iban.slice(-4)}`,
-      urlAutorizzazione: `${urlRitorno}?mock=1`,
-      scadenza: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000),
+      userRef: `mock-psu-${titolare.cognome.toLowerCase()}`,
+      urlAutorizzazione: `${urlOk}?mock=1`,
     };
   }
 
-  async listaConti(_consensoId: string): Promise<ContoRoxPay[]> {
-    return [{ iban: 'IT60X0542811101000000123456', nomeBanca: 'Banca Demo' }];
+  async sincronizzaConsenso(_userRef: string): Promise<void> {}
+
+  async listaConti(_userRef: string): Promise<ContoRoxPay[]> {
+    return [{ iban: 'IT60X0542811101000000123456', nomeBanca: 'Banca Demo', saldoCent: 1234500 }];
   }
 
-  async listaMovimenti(_consensoId: string, _iban: string, dal: Date): Promise<MovimentoRoxPay[]> {
+  async listaMovimenti(_userRef: string, _iban: string, dal: Date): Promise<MovimentoRoxPay[]> {
     // Movimenti fissi e ripetibili: gli id esterni stabili fanno sì che
     // sincronizzazioni ripetute non creino duplicati.
     const base = new Date(dal);
@@ -63,12 +69,20 @@ export class RoxPayMockClient implements RoxPayClient {
 
   async avviaBonifico(richiesta: RichiestaBonificoPisp): Promise<EsitoBonificoPisp> {
     return {
-      idOperazione: `mock-pisp-${richiesta.importoCent}`,
-      urlAutorizzazione: 'https://example.com/mock-autorizzazione-bonifico',
+      codicePagamento: `mock-pisp-${richiesta.importoCent}`,
+      urlAutorizzazione: `${richiesta.urlRitornoOk}?mock-bonifico=1`,
     };
   }
 
+  async creaLinkPagamentoCarta(richiesta: RichiestaLinkCarta): Promise<EsitoLinkCarta> {
+    return { url: `${richiesta.urlOk}?mock-carta=1&tid=${encodeURIComponent(richiesta.transactionId)}` };
+  }
+
+  async addebitoSdd(richiesta: RichiestaSdd): Promise<EsitoSdd> {
+    return { idOperazione: `mock-sdd-${richiesta.importoCent}` };
+  }
+
   async checkIban(_iban: string, _denominazione: string): Promise<EsitoCheckIban> {
-    return { valido: true, intestatarioCorrisponde: true, dettaglio: 'mock' };
+    return { valido: true, intestatarioCorrisponde: true, dettaglio: 'MATCH' };
   }
 }

@@ -23,8 +23,8 @@ export const aziende = sqliteTable('aziende', {
   creataIl: adesso(),
 });
 
-// Conto collegato tramite RoxPay (AIS). consensoId è il riferimento al
-// consenso open banking, da compilare con l'integrazione reale.
+// Conto collegato tramite RoxPay (AIS). consensoId contiene lo UserRef
+// del PSU RoxPay (il titolare che ha autorizzato il consenso open banking).
 export const contiBancari = sqliteTable(
   'contiBancari',
   {
